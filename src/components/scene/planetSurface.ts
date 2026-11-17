@@ -12,11 +12,11 @@ export interface PlanetStyle {
 // textures, distinct per project. Time-animated so bands/lava drift.
 export function makePlanetMaterial(style: PlanetStyle): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
+    defines: { MODE: Math.round(style.mode) },
     uniforms: {
       uTime: { value: 0 },
       uBase: { value: new THREE.Color(style.base) },
       uAccent: { value: new THREE.Color(style.accent) },
-      uMode: { value: style.mode },
       uLightDir: { value: new THREE.Vector3(400, 300, 200).normalize() },
     },
     vertexShader: /* glsl */ `
@@ -37,7 +37,6 @@ export function makePlanetMaterial(style: PlanetStyle): THREE.ShaderMaterial {
       uniform float uTime;
       uniform vec3 uBase;
       uniform vec3 uAccent;
-      uniform float uMode;
       uniform vec3 uLightDir;
 
       // hash / value noise / fbm
@@ -88,33 +87,44 @@ export function makePlanetMaterial(style: PlanetStyle): THREE.ShaderMaterial {
         vec3 col;
         vec3 emissive = vec3(0.0); // added AFTER lighting (self-glowing lava etc.)
 
-        if(uMode < 0.5){
+        #if MODE == 0
+        {
           // gas-giant bands
           float bands = fbm(vec3(p.x*2.0, p.y*8.0 + uTime*0.05, p.z*2.0));
           float band = sin(p.y*10.0 + bands*4.0);
           col = mix(uBase, uAccent, smoothstep(-0.3,0.6,band));
-        } else if(uMode < 1.5){
+        }
+        #elif MODE == 1
+        {
           // rocky / cratered
           float f = fbm(p*4.0);
           float craters = fbm(p*9.0 + 5.0);
           col = mix(uBase, uAccent, smoothstep(0.4,0.7,f)) * (0.8 + 0.3*craters);
-        } else if(uMode < 2.5){
+        }
+        #elif MODE == 2
+        {
           // lava
           float f = fbm(p*3.5 + vec3(0.0, uTime*0.15, 0.0));
           float veins = pow(fbm(p*6.0 + uTime*0.1), 2.0);
           col = mix(uBase, uAccent, smoothstep(0.45,0.75,f)+veins*0.6);
-        } else if(uMode < 3.5){
+        }
+        #elif MODE == 3
+        {
           // icy
           float f = fbm(p*5.0);
           col = mix(uBase, uAccent, smoothstep(0.5,0.62,f));
-        } else if(uMode < 4.5){
+        }
+        #elif MODE == 4
+        {
           // data-grid
           float g = max(
             smoothstep(0.02,0.0,abs(fract(p.x*8.0)-0.5)-0.47),
             smoothstep(0.02,0.0,abs(fract(p.y*8.0)-0.5)-0.47));
           float pulse = 0.5+0.5*sin(uTime*2.0 + fbm(p*6.0)*8.0);
           col = mix(uBase, uAccent, g*pulse);
-        } else if(uMode < 5.5){
+        }
+        #elif MODE == 5
+        {
           // volcanic: dark grey-brown rock crazed with glowing lava cracks.
           // Cracks = ridged noise (thin bands where |fbm-0.5| is near zero)
           // at two scales; they stay bright on the night side (emissive) and
@@ -135,7 +145,9 @@ export function makePlanetMaterial(style: PlanetStyle): THREE.ShaderMaterial {
           col = mix(uBase*0.4, uBase*0.85, rock); // dark grey rocky variation
           vec3 lava = mix(vec3(1.0,0.42,0.05), vec3(1.0,0.85,0.3), smoothstep(0.5,1.0,crack));
           emissive = lava * crack * 1.1 * pulse;
-        } else if(uMode < 6.5){
+        }
+        #elif MODE == 6
+        {
           // ley-lines (Prime Weaver): dark violet mist crossed by glowing
           // arcane veins with energy visibly FLOWING along them.
           vec3 wp2 = p + 0.2*vec3(fbm(p*1.8), fbm(p*1.8+4.0), fbm(p*1.8+9.0));
@@ -146,7 +158,9 @@ export function makePlanetMaterial(style: PlanetStyle): THREE.ShaderMaterial {
           float mist = fbm(p*2.2 + vec3(0.0, uTime*0.015, 0.0));
           col = mix(uBase*0.45, uBase, mist);
           emissive = uAccent * vein * flow * 1.5;
-        } else if(uMode < 7.5){
+        }
+        #elif MODE == 7
+        {
           // speed streaks (MotoMania): fast horizontal motion-blur bands
           // racing around the planet like a blurred speedway.
           // Seamless: drive the noise with a rotating unit-circle coord (no
@@ -158,13 +172,17 @@ export function makePlanetMaterial(style: PlanetStyle): THREE.ShaderMaterial {
           float s = smoothstep(0.5, 0.78, streak);
           col = mix(uBase, uAccent, s*0.8);
           emissive = uAccent * smoothstep(0.74, 0.9, streak) * 0.7;
-        } else if(uMode < 8.5){
+        }
+        #elif MODE == 8
+        {
           // Neural: plain deep globe (the glowing node NETWORK and
           // travelling signals live as real 3D geometry in PlanetDetail, like
           // the reference image — not baked into the surface).
           float land = smoothstep(0.55, 0.6, fbm(p*2.8));
           col = mix(uBase, uBase*1.5 + vec3(0.0,0.05,0.1), land);
-        } else if(uMode < 9.5){
+        }
+        #elif MODE == 9
+        {
           // AI Guide: a mellow map/atlas planet — a soft slate-teal surface
           // with a bright, ever-present GRID of "roads" over the whole globe,
           // gentle landmass tint, and calm glowing city clusters. The grid is
@@ -186,7 +204,9 @@ export function makePlanetMaterial(style: PlanetStyle): THREE.ShaderMaterial {
           float cityMask = smoothstep(0.5, 0.82, fbm(p*2.2 + 3.0));
           float twinkle = 0.8 + 0.2*sin(uTime*1.4 + dot(floor(g),vec2(1.7,2.3)));
           emissive = uAccent * (streets*0.6 + minor*0.25) + uAccent*cityMask*0.8*twinkle;
-        } else {
+        }
+        #else
+        {
           // MKUltra: night-ops globe. Matte black terrain drawn as topo
           // contours under a night-vision tint, a radar sweep circling the
           // globe that lights the contours as it passes, blinking red target
@@ -218,6 +238,7 @@ export function makePlanetMaterial(style: PlanetStyle): THREE.ShaderMaterial {
           float rim = 1.0 - clamp(dot(n, normalize(cameraPosition - vWorldPos)), 0.0, 1.0);
           emissive += trip(rim*1.5 + h*1.2 + uTime*0.06) * pow(rim, 3.0) * 0.35;
         }
+        #endif
 
         // simple wrap lighting; emissive glows regardless of the light side.
         float diff = clamp(dot(n, normalize(uLightDir))*0.5+0.5, 0.0, 1.0);

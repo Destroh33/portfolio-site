@@ -12,10 +12,29 @@ export const narrowViewportAtom = atom(false)
 // zigzag + filler rocks. Driven by coarse pointer + a small max screen edge.
 export const phoneLayoutAtom = atom(false)
 // Device perf tier, decided once at load from cheap synchronous signals (see
-// initDeviceStores). SceneCanvas reads this to gate Bloom postprocessing on
-// low-tier devices. It's a one-time decision on purpose — a live FPS monitor
-// was tried and removed because its quality-probing flip-flopped and flickered.
-export const perfTierAtom = atom<'high' | 'low'>('high')
+// initDeviceStores). SceneCanvas reads this to gate Bloom postprocessing and
+// render resolution. 'minimal' = WebGL is running on a CPU software renderer.
+// It's a one-time decision on purpose — a live FPS monitor was tried and
+// removed because its quality-probing flip-flopped and flickered.
+export type PerfTier = 'high' | 'low' | 'minimal'
+export const perfTierAtom = atom<PerfTier>('high')
+
+const SOFTWARE_GPU = /swiftshader|llvmpipe|softpipe|software|basic render/i
+const WEAK_GPU = /intel.*\b(hd|uhd) graphics|mali|adreno \(tm\) [2-6]\d\d|powervr|vivante|videocore/i
+
+function gpuRendererName(): string | null {
+  try {
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl')
+    if (!gl) return ''
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER))
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return name
+  } catch {
+    return null
+  }
+}
 
 export function initDeviceStores() {
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -45,5 +64,11 @@ export function initDeviceStores() {
   const coarsePointer = window.matchMedia('(pointer: coarse)').matches
   const lowByCores = cores <= 4
   const lowByMemory = memory !== undefined && memory <= 4
-  perfTierAtom.set(lowByCores || lowByMemory || coarsePointer ? 'low' : 'high')
+  const gpu = gpuRendererName()
+  if (gpu === '' || (gpu && SOFTWARE_GPU.test(gpu))) {
+    perfTierAtom.set('minimal')
+    return
+  }
+  const lowByGpu = gpu !== null && WEAK_GPU.test(gpu)
+  perfTierAtom.set(lowByCores || lowByMemory || coarsePointer || lowByGpu ? 'low' : 'high')
 }

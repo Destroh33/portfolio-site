@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { planetFramesAtom } from '../../stores/flybyLayout'
 import { FLAGSHIPS } from '../../data/projects'
 import ProjectPlanet from './ProjectPlanet'
+import Staged from './Staged'
 import type { PlanetStyle } from './planetSurface'
 
 // A distinct THEMED look per project (modes in planetSurface.ts):
@@ -15,16 +16,21 @@ const STYLES: Record<string, PlanetStyle> = {
 
 const FALLBACK: PlanetStyle = { base: '#334', accent: '#88a', mode: 1, glow: '#99c' }
 
-export default function ProjectPlanets() {
+export const PLANET_STAGE_COUNT = FLAGSHIPS.length
+
+export default function ProjectPlanets({ firstStage }: { firstStage: number }) {
   const frames = useStore(planetFramesAtom)
   const framesById = Object.fromEntries(frames.map((f) => [f.id, f]))
 
   return (
     <>
-      {FLAGSHIPS.map((project) => {
+      {FLAGSHIPS.map((project, i) => {
         const frame = framesById[project.id]
-        if (!frame) return null
-        return <ProjectPlanet key={project.id} id={project.id} position={frame.position} style={STYLES[project.id] ?? FALLBACK} />
+        return (
+          <Staged key={project.id} stage={firstStage + i}>
+            {frame && <ProjectPlanet id={project.id} position={frame.position} style={STYLES[project.id] ?? FALLBACK} />}
+          </Staged>
+        )
       })}
     </>
   )

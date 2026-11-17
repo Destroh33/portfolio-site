@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "bake:nebula": "node scripts/bake-nebula.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^6.0.1",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "sharp": "^0.35.3"
   }
 }

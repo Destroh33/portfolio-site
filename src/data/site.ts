@@ -2,7 +2,7 @@ export const SITE = {
   name: 'Krishna Tholudur',
   role: 'CS @ UCLA · Software Engineer and Game Developer',
   bio: "I'm a CS student at UCLA who likes to make games and other weird interactive software. Check out my projects and art, or click the links to see what I'm up to!",
-  portrait: '/images/gcprofile.png',
+  portrait: '/images/gcprofile.webp',
 }
 
 export const SITE_EMAIL = 'krishna.tholudur@gmail.com'

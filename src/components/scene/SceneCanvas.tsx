@@ -16,7 +16,9 @@ import FlybyBlurbs from './FlybyBlurbs'
 import VolumetricNebula from './VolumetricNebula'
 import BackgroundStars from './BackgroundStars'
 import { perfTierAtom } from '../../stores/device'
-import { sceneReadyAtom } from '../../stores/sceneReady'
+import { sceneReadyAtom, sceneStageAtom } from '../../stores/sceneReady'
+import Staged from './Staged'
+import { PLANET_STAGE_COUNT } from './ProjectPlanets'
 // Note: the old camera-following <Starfield> was removed — at 10x world scale
 // its tiny-radius points formed a "ghost" clump that dragged with the camera.
 // BackgroundStars (fixed deep field) is the only star layer now.
@@ -30,7 +32,7 @@ import { sceneReadyAtom } from '../../stores/sceneReady'
 function SceneReadySignal() {
   const frames = useRef(0)
   useFrame(() => {
-    if (frames.current > 3) return
+    if (frames.current > 3 || sceneStageAtom.get() < 1) return
     frames.current += 1
     if (frames.current > 3) sceneReadyAtom.set(true)
   })
@@ -58,7 +60,9 @@ export default function SceneCanvas() {
   // which is a single near-free gradient pass. This is a one-time decision on
   // purpose — a live FPS monitor was tried and removed because its constant
   // quality-probing flip-flopped Bloom on and off, which visibly flickered.
-  const bloomEnabled = useStore(perfTierAtom) === 'high'
+  const tier = useStore(perfTierAtom)
+  const bloomEnabled = tier === 'high'
+  const dpr: number | [number, number] = tier === 'high' ? [1, 2] : tier === 'low' ? [1, 1.5] : 0.75
 
   // Canvas accepts pointer events (for the interactive asteroid field); the DOM
   // content layer (main) is pointer-events:none except its own interactive
@@ -67,8 +71,11 @@ export default function SceneCanvas() {
     <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'auto' }}>
       <Canvas
         camera={{ fov: 60, near: 1, far: 60000 }}
-        dpr={[1, 2]}
+        dpr={dpr}
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, preserveDrawingBuffer: false }}
+        onCreated={({ gl }) => {
+          gl.debug.checkShaderErrors = import.meta.env.DEV
+        }}
       >
         <SceneReadySignal />
         <color attach="background" args={['#04050b']} />
@@ -80,20 +87,27 @@ export default function SceneCanvas() {
         <directionalLight position={[4000, 3000, 2000]} intensity={2.4} color="#fff2d6" />
         <directionalLight position={[-5000, -1000, -3000]} intensity={0.6} color="#4a6bd6" />
 
-        <BackgroundStars />
-        <VolumetricNebula />
-        <IntroPlanet />
-        {/* GLTF-loading components suspend while their models stream in. */}
-        <Suspense fallback={null}>
-          <AsteroidBelt />
-          <ShipRig />
-        </Suspense>
+        <Staged stage={0}>
+          <BackgroundStars />
+          <Suspense fallback={null}>
+            <VolumetricNebula />
+          </Suspense>
+          <IntroPlanet />
+          <SpaceStation />
+          <Suspense fallback={null}>
+            <ShipRig />
+          </Suspense>
+        </Staged>
         <HeroSurfaceCard />
-        <ProjectPlanets />
-        <SpaceStation />
+        <ProjectPlanets firstStage={1} />
+        <Staged stage={1 + PLANET_STAGE_COUNT}>
+          <Suspense fallback={null}>
+            <AsteroidBelt />
+          </Suspense>
+          <SpaceDust />
+          <ArrivalShockwave />
+        </Staged>
         <FlybyBlurbs />
-        <SpaceDust />
-        <ArrivalShockwave />
 
         {/* bloomEnabled is fixed for the session, so these branches never swap
             at runtime — no composer remount, no flicker. */}
@@ -102,7 +116,7 @@ export default function SceneCanvas() {
             sits on top of the vignette. These merge into the same effect pass
             as Vignette, so they add almost nothing. Composer AA settings are
             untouched (multisampling stays 0; see the flicker note). */}
-        {bloomEnabled ? (
+        {tier === 'minimal' ? null : bloomEnabled ? (
           <EffectComposer multisampling={0}>
             <Bloom intensity={0.8} luminanceThreshold={0.65} luminanceSmoothing={0.25} />
             <HueSaturation saturation={0.1} />

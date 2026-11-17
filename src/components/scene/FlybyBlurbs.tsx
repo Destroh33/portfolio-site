@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { useStore } from '@nanostores/react'
 import { Html } from '@react-three/drei'
 import { planetFramesAtom } from '../../stores/flybyLayout'
@@ -22,6 +22,37 @@ const PHONE_BLURB_FACTOR = 1300
 // the scene stays visible through it (scales with the fade-in blend).
 const PHONE_SCRIM_SIZE = 900
 const PHONE_SCRIM_OPACITY = 0.4
+
+function youtubeId(src: string): string | null {
+  return src.match(/\/embed\/([\w-]+)/)?.[1] ?? null
+}
+
+function withAutoplay(src: string): string {
+  return src + (src.includes('?') ? '&' : '?') + 'autoplay=1'
+}
+
+function YouTubeFacade({ src, title }: { src: string; title: string }) {
+  const [active, setActive] = useState(false)
+  const id = youtubeId(src)
+  if (active || !id) {
+    return (
+      <iframe
+        className="flyby-embed"
+        src={active ? withAutoplay(src) : src}
+        title={title}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+      />
+    )
+  }
+  return (
+    <button type="button" className="flyby-embed yt-facade" aria-label={`Play ${title}`} onClick={() => setActive(true)}>
+      <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" />
+      <span className="yt-facade-play" aria-hidden="true" />
+    </button>
+  )
+}
 
 function Embed({ project, narrow }: { project: Project; narrow: boolean }) {
   const media = project.media
@@ -51,6 +82,13 @@ function Embed({ project, narrow }: { project: Project; narrow: boolean }) {
     return (
       <div className="shard-frame">
         <img className="flyby-embed" src={media.src} alt={`${project.name} screenshot`} loading="lazy" />
+      </div>
+    )
+  }
+  if (media.type === 'youtube') {
+    return (
+      <div className="shard-frame">
+        <YouTubeFacade src={media.src} title={`${project.name} embed`} />
       </div>
     )
   }

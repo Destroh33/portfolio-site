@@ -7,3 +7,12 @@ import { atom } from 'nanostores'
 // the scene is ready to look at, and reliably pinned the veil to its timeout
 // cap on slow connections while the real content sat finished behind it.
 export const sceneReadyAtom = atom(false)
+
+export const sceneStageAtom = atom(0)
+
+export function completeSceneStage(stage: number) {
+  if (sceneStageAtom.get() !== stage) return
+  window.setTimeout(() => {
+    if (sceneStageAtom.get() === stage) sceneStageAtom.set(stage + 1)
+  }, 16)
+}
