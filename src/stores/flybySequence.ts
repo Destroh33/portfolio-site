@@ -50,6 +50,20 @@ const TRIGGER_HALF_WINDOW = 0.012
 let lastTime = 0
 let lockedScrollY = 0
 
+let jumpTarget: { id: string; t: number; until: number } | null = null
+const JUMP_TIMEOUT_MS = 30000
+
+export function startRailJump(id: string, t: number) {
+  jumpTarget = { id, t, until: performance.now() + JUMP_TIMEOUT_MS }
+  const seq = flybySequenceAtom.get()
+  if (seq.state === 'flyIn') flybySequenceAtom.set({ ...seq, state: 'flyOut' })
+  setLock(false)
+}
+
+function cancelJump() {
+  jumpTarget = null
+}
+
 function easeInOut(x: number): number {
   return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2
 }
@@ -64,6 +78,7 @@ function currentScrollProgress(): number {
 // Find a planet whose trigger the current scroll position is sitting within.
 function planetAtScroll(t: number): string | null {
   for (const trig of triggers) {
+    if (jumpTarget && trig.id !== jumpTarget.id) continue
     if (Math.abs(t - trig.t) <= TRIGGER_HALF_WINDOW) return trig.id
   }
   return null
@@ -99,10 +114,17 @@ function tick(now: number) {
   const step = dt / FLY_DURATION
   const t = currentScrollProgress()
 
+  if (jumpTarget) {
+    const isTrigger = triggers.some((x) => x.id === jumpTarget!.id)
+    const arrived = !isTrigger && Math.abs(t - jumpTarget.t) <= TRIGGER_HALF_WINDOW
+    if (arrived || now > jumpTarget.until) jumpTarget = null
+  }
+
   switch (seq.state) {
     case 'chasing': {
       const id = planetAtScroll(t)
       if (id) {
+        jumpTarget = null
         const trig = triggers.find((x) => x.id === id)
         const max = document.documentElement.scrollHeight - window.innerHeight
         setLock(true, trig && max > 0 ? trig.t * max : undefined)
@@ -124,8 +146,10 @@ function tick(now: number) {
       // Leave when the user scrolls clear of the trigger window.
       const id = seq.activeId
       const trig = triggers.find((x) => x.id === id)
-      if (trig && Math.abs(t - trig.t) > TRIGGER_HALF_WINDOW) {
-        setLock(true)
+      if (jumpTarget?.id === id) {
+        jumpTarget = null
+      } else if (trig && Math.abs(t - trig.t) > TRIGGER_HALF_WINDOW) {
+        if (!jumpTarget) setLock(true)
         flybySequenceAtom.set({ state: 'flyOut', activeId: id, blend: 1 })
       }
       break
@@ -163,5 +187,9 @@ export function activeFlybyFrame() {
 
 export function initFlybySequence() {
   window.addEventListener('scroll', onScrollWhileLocked, { passive: true })
+  window.addEventListener('wheel', cancelJump, { passive: true })
+  window.addEventListener('touchstart', cancelJump, { passive: true })
+  window.addEventListener('keydown', cancelJump)
+  window.addEventListener('pointerdown', cancelJump)
   requestAnimationFrame(tick)
 }

@@ -27,6 +27,7 @@ const STOPS = [
 <script>
   import { scrollProgressAtom } from '../../stores/scrollProgress'
   import { waypointsAtom } from '../../stores/flybyLayout'
+  import { startRailJump } from '../../stores/flybySequence'
 
   const rail = document.getElementById('progress-rail')
   const fill = rail?.querySelector('.rail-fill') as HTMLElement | null
@@ -49,6 +50,7 @@ const STOPS = [
       const wp = waypointsAtom.get().find((w) => w.id === dot.dataset.stop)
       if (!wp) return
       const max = document.documentElement.scrollHeight - window.innerHeight
+      startRailJump(wp.id, wp.t)
       window.scrollTo({ top: wp.t * max, behavior: 'smooth' })
     }),
   )
