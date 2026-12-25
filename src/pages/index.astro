@@ -134,13 +134,13 @@ const card = new URL('/share.jpg', Astro.site).href
           {chips.map(([k, n], i) => <button type="button" data-k={k} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
         </div>
         <table>
-          <thead><tr><th scope="col">Game</th><th scope="col">Genre</th><th scope="col">Jam result</th><th scope="col">How to play</th></tr></thead>
+          <thead><tr><th scope="col">Game</th><th scope="col">Genre</th><th scope="col" class="jam">Jam result</th><th scope="col">How to play</th></tr></thead>
           <tbody>
             {games.map((g) => (
               <tr data-tags={[g.browser && 'browser', 'award' in g && 'won'].filter(Boolean).join(' ')}>
                 <th scope="row"><img src={`/covers/${g.cover}`} alt="" loading="lazy" width="252" height="200" /><a href={g.url}>{g.title}</a></th>
                 <td>{g.genre}</td>
-                <td>{'award' in g ? g.award : ''}</td>
+                <td class="jam">{'award' in g ? g.award : ''}</td>
                 <td>{g.browser ? 'In browser' : 'Download'}</td>
               </tr>
             ))}

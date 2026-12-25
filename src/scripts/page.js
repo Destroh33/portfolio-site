@@ -4,6 +4,7 @@ $('.chips').addEventListener('click', (e) => {
   const b = e.target.closest('button')
   if (!b) return
   for (const x of $('.chips').children) x.setAttribute('aria-pressed', String(x === b))
+  $('#games').classList.toggle('won', b.dataset.k === 'won')
   for (const tr of document.querySelectorAll('#games tbody tr')) tr.hidden = !!b.dataset.k && !tr.dataset.tags.split(' ').includes(b.dataset.k)
 })
 const html = document.documentElement
