@@ -12,10 +12,14 @@ docs/
 # Vite cache (legacy)
 .vite/
 
-# Claude settings
-.claude/settings.local.json
+.claude/
 
 # OS files
 .DS_Store
 Thumbs.db
 TECHNICAL.md
+
+# Tower
+tower/.venv/
+tower/looks/
+__pycache__/

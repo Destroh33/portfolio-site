@@ -1,0 +1,23 @@
+[
+  {"title": "MotoMania Arcade", "genre": "Racing", "cover": "motomania-arcade.jpg", "url": "https://destroh3.itch.io/motomania-arcade", "browser": true},
+  {"title": "Broken Peaces", "genre": "Platformer", "cover": "broken-peaces.jpg", "url": "https://destroh3.itch.io/broken-peaces", "browser": false, "award": "1st of 18"},
+  {"title": "One in the Chamber", "genre": "Puzzle", "cover": "one-in-the-chamber.jpg", "url": "https://jomnaq.itch.io/one-in-the-chamber", "browser": true, "award": "1st of 9"},
+  {"title": "Sunshine and Rainbows", "genre": "Adventure", "cover": "sunshine-and-rainbows.jpg", "url": "https://destroh3.itch.io/sunshine-and-rainbows", "browser": false},
+  {"title": "Super Secret Sabatoging Spy Shooter", "genre": "Action", "cover": "super-secret-sabatoging-spy-shooter.jpg", "url": "https://destroh3.itch.io/super-secret-sabatoging-spy-shooter", "browser": true},
+  {"title": "SSH: a game about securing shells", "genre": "Puzzle", "cover": "ssh-a-game-about-securing-shells.jpg", "url": "https://candidaries.itch.io/ssh-a-game-about-securing-shells", "browser": true},
+  {"title": "Count Down Courier", "genre": "Action", "cover": "count-down-courier.jpg", "url": "https://candidaries.itch.io/count-down-courier", "browser": true},
+  {"title": "SlimeSara", "genre": "Platformer", "cover": "slimesara.jpg", "url": "https://destroh3.itch.io/slimesara", "browser": true},
+  {"title": "Sand Suckers", "genre": "Adventure", "cover": "sand-suckers.jpg", "url": "https://destroh3.itch.io/sand-suckers", "browser": true},
+  {"title": "Aquaferno", "genre": "Action", "cover": "aquaferno.jpg", "url": "https://luminra.itch.io/aquaferno", "browser": true},
+  {"title": "SunRun", "genre": "Platformer", "cover": "sunrun.jpg", "url": "https://lanzalot.itch.io/sunrun", "browser": true},
+  {"title": "One Crabby Day", "genre": "Platformer", "cover": "one-crabby-day.jpg", "url": "https://luminra.itch.io/one-crabby-day", "browser": true},
+  {"title": "Prime Weaver", "genre": "Action", "cover": "prime-weaver.jpg", "url": "https://destroh3.itch.io/prime-weaver", "browser": false},
+  {"title": "MotoMania", "genre": "Racing", "cover": "motomania.jpg", "url": "https://destroh3.itch.io/motomania", "browser": true},
+  {"title": "Bean Boxers", "genre": "Action", "cover": "bean-boxers.jpg", "url": "https://destroh3.itch.io/bean-boxers", "browser": true},
+  {"title": "Psychosis Gunplay Demo", "genre": "Action", "cover": "psychosis-gunplay-demo.jpg", "url": "https://destroh3.itch.io/psychosis-gunplay-demo", "browser": true},
+  {"title": "Rebel Stars", "genre": "Action", "cover": "rebel-stars.jpg", "url": "https://destroh3.itch.io/rebelstars", "browser": false},
+  {"title": "Cozy Fishing", "genre": "Adventure", "cover": "cozy-fishing.jpg", "url": "https://astrapi.itch.io/cozy-fishing", "browser": true},
+  {"title": "Strike Simulator", "genre": "Sports", "cover": "strike-simulator.jpg", "url": "https://destroh3.itch.io/strike-simulator", "browser": true},
+  {"title": "Ship in a Bottle", "genre": "Simulation", "cover": "ship-in-a-bottle.jpg", "url": "https://destroh3.itch.io/ship-in-a-bottle", "browser": true},
+  {"title": "David's Disciples", "genre": "Puzzle", "cover": "david-s-disciples.jpg", "url": "https://pacg0.itch.io/davids-disciples", "browser": true}
+]

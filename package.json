@@ -7,32 +7,18 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro check && astro build",
+    "dev": "astro dev --open",
+    "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "bake:nebula": "node scripts/bake-nebula.mjs"
+    "new-project": "node tower/new-project.mjs",
+    "look": "node tower/run.mjs --look",
+    "diorama": "node tower/run.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^6.0.1",
     "@astrojs/vercel": "^11.0.2",
-    "@nanostores/react": "^1.1.0",
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.6.1",
-    "@react-three/postprocessing": "^3.0.4",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@types/three": "^0.185.1",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.0.7",
-    "nanostores": "^1.4.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
     "three": "^0.185.1"
   },
-  "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "typescript": "^5.7.2",
-    "sharp": "^0.35.3"
-  }
+  "devDependencies": {}
 }

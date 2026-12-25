@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+		<title>Lidarcaster</title>
+		<meta name="theme-color" content="#000000">
+		<style>
+			html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+			body { margin: 0; background: #000; color: #fff; font: 500 16px/1.5 system-ui, sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+			canvas { display: block; }
+			button, a { font: inherit; color: inherit; }
+			:focus-visible { outline: 3px solid #ff6a4a; outline-offset: 3px; }
+			#hud { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 16px; pointer-events: none; }
+			#zombie { color: #ff6a4a; font-weight: 700; }
+			#top { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 10px; display: flex; gap: 8px; }
+			#top > * { min-height: 44px; padding: 0 14px; display: grid; place-items: center; border: 0; border-radius: 10px; background: #1a2052; text-decoration: none; font-weight: 700; cursor: pointer; }
+			#banner { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+			#banner[hidden], [hidden] { display: none !important; }
+			#banner h1 { margin: 0; font-size: 32px; }
+			#banner p { margin: 8px 0 0; font-size: 18px; }
+			#start { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / .72); overflow: auto; touch-action: auto; }
+			#start div { max-width: 440px; padding: 26px; border-radius: 16px; background: #1a2052; }
+			#start h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.1; }
+			#start p { margin: 0 0 12px; }
+			#start button { min-height: 52px; padding: 0 28px; border: 0; border-radius: 10px; background: #ff6a4a; color: #1c0a06; font-weight: 800; font-size: 18px; cursor: pointer; }
+			kbd { font: 700 14px ui-monospace, monospace; padding: 2px 7px; border-radius: 5px; background: #34408c; }
+			.pad { position: fixed; z-index: 2; bottom: calc(24px + env(safe-area-inset-bottom)); display: none; gap: 14px; }
+			#steer { left: 18px; bottom: calc(min(300px, 38vmin) + 40px); } #drive { right: 18px; bottom: calc(min(300px, 38vmin) - 5px); flex-direction: column; }
+			.pad button { width: 76px; height: 76px; border: 0; border-radius: 50%; background: rgb(52 64 140 / .8); display: grid; place-items: center; touch-action: none; }
+			.pad button.on { background: #ff6a4a; }
+			.pad svg { width: 34px; height: 34px; fill: #fff; pointer-events: none; }
+			.touch:not(:has(#start)) .pad { display: flex; }
+			.touch #hud { top: calc(64px + env(safe-area-inset-top)); }
+			.touch .keys { display: none; }
+			body:not(.touch) .fingers { display: none; }
+		</style>
+	</head>
+	<body>
+		<div id="hud"><div id="seed"></div><div id="zombie" hidden>Zombie mode</div></div>
+		<nav id="top"><button type="button" data-tap="KeyZ">Zombies</button><button type="button" data-tap="KeyR">Restart</button><a href="/#lidarcaster">Exit</a></nav>
+		<div id="banner" hidden>
+			<h1>Goal reached</h1>
+			<p>Next map loading...</p>
+		</div>
+		<div class="pad" id="steer">
+			<button type="button" data-hold="65" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg></button>
+			<button type="button" data-hold="68" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></button>
+		</div>
+		<div class="pad" id="drive">
+			<button type="button" data-hold="87" aria-label="Drive forward"><svg viewBox="0 0 24 24"><path d="M4 16h16L12 5z"/></svg></button>
+			<button type="button" data-hold="83" aria-label="Brake and reverse"><svg viewBox="0 0 24 24"><path d="M4 8h16l-8 11z"/></svg></button>
+		</div>
+		<div id="start"><div>
+			<h1>Lidarcaster</h1>
+			<p>The city is completely dark, and you can only see what the lidar on your car has scanned. Find the green beacon and drive into it, but if you hit someone you start the map over.</p>
+			<p class="keys"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys to drive, <kbd>R</kbd> to restart, <kbd>Z</kbd> for zombie mode, <kbd>1</kbd> to show wireframes and <kbd>2</kbd> to hide the beams.</p>
+			<p class="fingers">Steer with your left thumb and drive with your right.</p>
+			<button type="button" id="go">Drive</button>
+		</div></div>
+		<script type="module" src="/main.js"></script>
+		<script type="module" src="/touch.js"></script>
+	</body>
+</html>

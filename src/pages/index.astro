@@ -1,22 +1,192 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro'
-import Credits from '../components/content/Credits.astro'
-import Hero from '../components/content/Hero.astro'
-import About from '../components/content/About.astro'
-import ProjectsSection from '../components/content/ProjectsSection.astro'
-import Contact from '../components/content/Contact.astro'
+import '../style.css'
+import { render } from 'astro:content'
+import Analytics from '@vercel/analytics/astro'
+import { getFloors, games, ME, readable } from '../site'
+
+const floors = await getFloors()
+const written = await Promise.all(floors.map(async (f) => ({ ...f, Blurb: (await render(f.entry)).Content, hasBlurb: !!(f.entry.body ?? '').trim() })))
+const scene = [
+  { id: 'top', model: 'lobby', number: 'L', title: 'Lobby', background: '#ffd08a', text: '#4a1410', accent: '#c8321f', air: 'dust' },
+  ...floors.map(({ id, model, number, title, background, text, accent, air }) => ({ id, model, number, title, background, text, accent, air })),
+  { id: 'arcade', model: 'arcade', number: 'A', title: 'Arcade', background: '#2b1c63', text: '#f6f1ff', accent: '#ffd23f', air: 'stars' },
+  { id: 'roof', model: 'roof', number: 'R', title: 'Roof', background: '#ffb3a0', text: '#3a1230', accent: '#c8321f', air: 'leaves' },
+]
+const chips = [['', 'All'], ['browser', 'Plays in browser'], ['won', 'Jam winners']]
+const art = [['tiger', 'Pencil drawing of a tiger in profile'], ['deer', 'Pencil drawing of a buck with antlers'], ['bear', 'Blender model of a big purple bear creature'], ['blaster', 'Blender model of a submachine gun with a silencer'], ['revolver', 'Blender model of a revolver with a wooden grip']]
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: ME.name, description: ME.description, email: ME.email, affiliation: 'UCLA', sameAs: ME.links.slice(1).map((l) => l.url) }
+const card = new URL('/share.jpg', Astro.site).href
 ---
 
-<BaseLayout>
-  <main>
-    <Hero />
-    <About />
-    <ProjectsSection />
-    <Contact />
-    <Credits />
-    {/* Scroll room for the final return leg (credits -> back around to Start on
-       the closed path). Without it, the leg's whole arc maps to the sliver of
-       scroll after the last stop's center and the camera races it. */}
-    <div class="return-spacer" aria-hidden="true"></div>
-  </main>
-</BaseLayout>
+<!doctype html>
+<html lang="en" data-view="list">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{ME.name}, games and VR</title>
+    <meta name="description" content={ME.description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:title" content={`${ME.name}, games and VR`} />
+    <meta property="og:description" content={ME.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={card} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffb3a0" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;500;700;800&display=swap" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <script is:inline>
+      {
+        let v = new URLSearchParams(location.search).get('view')
+        try { v ||= localStorage.view } catch {}
+        document.documentElement.dataset.view = v === 'list' ? 'list' : 'tower'
+      }
+    </script>
+    <a class="btn skip" href="#projects" data-view="list">Skip to the project list</a>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <header>
+      <b>K. Tholudur</b>
+      <div class="views" role="group" aria-label="How to look around">
+        <button type="button" data-view="tower" aria-pressed="true">3D</button>
+        <button type="button" data-view="list" aria-pressed="false">List</button>
+      </div>
+      <div>
+        <button id="map" type="button" aria-pressed="false">Map</button>
+        <a class="wide" href="#about">About</a>
+        <a class="wide" href="#contact">Contact</a>
+      </div>
+    </header>
+    <main>
+      <section class="floor" id="top">
+        <div class="words">
+          <h1>Hi, I'm Krishna</h1>
+          <p>I'm a CS student at UCLA who likes to make games and other weird interactive software, and I'm looking for a gameplay programming internship for summer 2027. <span class="in3d">Each floor of this building is a different project, so just scroll to take the elevator up.</span></p>
+          <div class="row in3d"><a class="btn" href={`#${floors[0].id}`}>Go up</a><button type="button" class="btn alt" data-view="list">See a list instead</button></div>
+        </div>
+      </section>
+      {written.map((f) => (
+        <section class="floor" id={f.id}>
+          <div class="words">
+            <h2>{f.title}</h2>
+            {f.role && <p class="role">{f.role}</p>}
+            {f.hasBlurb && <div class="blurb"><f.Blurb /></div>}
+            {f.highlights.length > 0 && <ul>{f.highlights.map((h) => <li>{h}</li>)}</ul>}
+            {(f.links.length > 0 || f.video) && (
+              <div class="row">
+                {f.links.slice(0, 1).map((l) => <a class="btn" href={l.url}>{l.label}</a>)}
+                {f.video && <button type="button" class="btn alt" data-video={f.video} data-title={f.title}>Watch</button>}
+                {f.links.slice(1).map((l) => <a class="btn alt" href={l.url}>{l.label}</a>)}
+              </div>
+            )}
+          </div>
+        </section>
+      ))}
+      <section class="floor" id="arcade">
+        <div class="words">
+          <h2>Arcade</h2>
+          <p class="role">{games.length} games on itch.io</p>
+          <p>These are all the games I've worked on that are up on itch.io, from game jams, classes and personal projects. You can play {games.filter((g) => g.browser).length} of them in your browser.</p>
+          <div class="row"><a class="btn" href="#games">See all of them</a></div>
+        </div>
+      </section>
+      <section class="floor" id="roof">
+        <div class="words">
+          <h2>Roof</h2>
+          <p>That's all the floors. If you want to talk about any of these, or you're hiring for summer 2027, send me an email.</p>
+          <div class="row"><a class="btn" href={`mailto:${ME.email}`}>Email me</a><a class="btn alt" href={ME.links[0].url}>{ME.links[0].label}</a></div>
+        </div>
+      </section>
+      <section id="projects" aria-label="All projects">
+        <nav class="board" aria-label="Project index">
+          <h2>All projects</h2>
+          <ol>
+            {written.map((f) => <li><a href={`#list-${f.id}`}><b>{f.number}</b><span>{f.title}<small>{f.role}</small></span></a></li>)}
+          </ol>
+        </nav>
+        {written.map((f) => (
+          <article class="strip" id={`list-${f.id}`} style={`--bg:${f.background};--ink:${f.text};--pop:${f.accent};--on:${readable(f.accent)}`}>
+            <b class="no" aria-hidden="true">{f.number}</b>
+            <div class="say">
+              <h3>{f.title}</h3>
+              {f.role && <p class="role">{f.role}</p>}
+              {f.hasBlurb && <div class="blurb"><f.Blurb /></div>}
+              {f.highlights.length > 0 && <ul>{f.highlights.map((h) => <li>{h}</li>)}</ul>}
+              {(f.links.length > 0 || f.video) && (
+                <div class="row">
+                  {f.links.slice(0, 1).map((l) => <a class="btn" href={l.url}>{l.label}</a>)}
+                  {f.video && <button type="button" class="btn alt" data-video={f.video} data-title={f.title}>Watch</button>}
+                  {f.links.slice(1).map((l) => <a class="btn alt" href={l.url}>{l.label}</a>)}
+                </div>
+              )}
+            </div>
+            <img src={`/tower/${f.model}-still.webp`} alt="" loading="lazy" width="1084" height="576" />
+          </article>
+        ))}
+      </section>
+      <section class="band" id="games">
+        <h2>Everything on itch.io</h2>
+        <div class="row chips" role="group" aria-label="Filter games">
+          {chips.map(([k, n], i) => <button type="button" data-k={k} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
+        </div>
+        <table>
+          <thead><tr><th scope="col">Game</th><th scope="col">Genre</th><th scope="col">Jam result</th><th scope="col">How to play</th></tr></thead>
+          <tbody>
+            {games.map((g) => (
+              <tr data-tags={[g.browser && 'browser', 'award' in g && 'won'].filter(Boolean).join(' ')}>
+                <th scope="row"><img src={`/covers/${g.cover}`} alt="" loading="lazy" width="252" height="200" /><a href={g.url}>{g.title}</a></th>
+                <td>{g.genre}</td>
+                <td>{'award' in g ? g.award : ''}</td>
+                <td>{g.browser ? 'In browser' : 'Download'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section class="band" id="art">
+        <h2>Art</h2>
+        <div class="art">{art.map(([f, alt]) => <img src={`/art/${f}.webp`} alt={alt} loading="lazy" />)}</div>
+      </section>
+      <section class="band" id="about">
+        <div class="two">
+          <img src="/images/me.webp" alt="Krishna standing in front of the Grand Canyon" loading="lazy" />
+          <div>
+            <h2>About me</h2>
+            <p>I've been making games since elementary school, starting with block coding in Scratch and GameSalad. Now I mostly use Unity and C#, Unreal Engine 5, and Blender.</p>
+            <p>I'm also Co-President of ACM Studio, UCLA's game development club (30 officers and 100+ members), and I teach UCLA's intro game development course in Unity. I redesigned the curriculum for it, and I've taught 60+ students so far.</p>
+            <p>I'm looking for a gameplay programming internship for summer 2027.</p>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="contact">
+        <h2>Contact</h2>
+        <a class="mail" href={`mailto:${ME.email}`}>{ME.email}</a>
+        <div class="row">{ME.links.map((l, i) => <a class:list={['btn', i > 0 && 'alt']} href={l.url}>{l.label}</a>)}</div>
+        <p class="small">This site is made with Blender and three.js. <a href="https://github.com/Destroh33/portfolio-site">Source code</a></p>
+      </section>
+    </main>
+    <nav id="panel" aria-label="Floors">
+      {scene.map((f) => <a href={`#${f.id}`}>{f.number}<span>{f.title}</span></a>)}
+    </nav>
+    <nav id="bar" aria-label="Floors">
+      <a id="up" href={`#${floors[0].id}`} aria-label="Up one floor"><svg viewBox="0 0 24 24"><path d="M4 16l8-9 8 9z" fill="currentColor" /></svg></a>
+      <button id="here" type="button">Lobby</button>
+      <a id="down" href="#top" aria-label="Down one floor"><svg viewBox="0 0 24 24"><path d="M4 8l8 9 8-9z" fill="currentColor" /></svg></a>
+    </nav>
+    <nav id="tags" aria-label="Building map" inert>
+      {scene.map((f) => <a href={`#${f.id}`}>{f.title}</a>)}
+    </nav>
+    <div id="load" role="status">Loading</div>
+    <dialog id="player" aria-label="Video"><button type="button" class="btn">Close</button><div></div></dialog>
+    <script type="application/json" id="scene" is:inline set:html={JSON.stringify({ floors: scene, covers: games.map((g) => g.cover) })} />
+    <script>
+      import '../scripts/tower.js'
+      import '../scripts/page.js'
+    </script>
+    <Analytics />
+  </body>
+</html>
